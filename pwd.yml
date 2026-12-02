@@ -147,7 +147,12 @@ services:
       restart_policy:
         condition: on-failure
     command:
-      - nginx-entrypoint.sh
+      - bash
+      - -c
+      - >
+        mkdir -p /home/frappe/frappe-bench/assets/ksa_compliance/images;
+        cp /home/frappe/frappe-bench/sites/frontend/public/files/zatca-icon.svg /home/frappe/frappe-bench/assets/ksa_compliance/images/zatca-icon.svg || true;
+        exec nginx-entrypoint.sh
     stop_signal: SIGQUIT
     stop_grace_period: 10s
     environment:
