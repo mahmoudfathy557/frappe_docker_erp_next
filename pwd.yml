@@ -10,9 +10,7 @@ services:
     <<: *erpnext
     networks:
       - frappe_network
-    deploy:
-      restart_policy:
-        condition: on-failure
+    restart: unless-stopped
     volumes:
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
@@ -35,9 +33,7 @@ services:
     <<: *erpnext
     networks:
       - frappe_network
-    deploy:
-      restart_policy:
-        condition: none
+    restart: "no"
     entrypoint:
       - bash
       - -c
@@ -64,9 +60,7 @@ services:
     <<: *erpnext
     networks:
       - frappe_network
-    deploy:
-      restart_policy:
-        condition: none
+    restart: "no"
     volumes:
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
@@ -111,9 +105,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
-    deploy:
-      restart_policy:
-        condition: on-failure
+    restart: unless-stopped
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
@@ -144,9 +136,7 @@ services:
     depends_on:
       - websocket
       - backend
-    deploy:
-      restart_policy:
-        condition: on-failure
+    restart: unless-stopped
     command:
       - nginx-entrypoint.sh
     stop_signal: SIGQUIT
@@ -168,9 +158,7 @@ services:
     <<: *erpnext
     networks:
       - frappe_network
-    deploy:
-      restart_policy:
-        condition: on-failure
+    restart: unless-stopped
     entrypoint: ["bash", "-c"]
     command:
       - >
@@ -190,9 +178,7 @@ services:
     <<: *erpnext
     networks:
       - frappe_network
-    deploy:
-      restart_policy:
-        condition: on-failure
+    restart: unless-stopped
     entrypoint: ["bash", "-c"]
     command:
       - >
@@ -216,9 +202,7 @@ services:
     pull_policy: never
     networks:
       - frappe_network
-    deploy:
-      restart_policy:
-        condition: on-failure
+    restart: unless-stopped
     volumes:
       - redis-queue-data:/data
 
@@ -230,17 +214,13 @@ services:
     pull_policy: never
     networks:
       - frappe_network
-    deploy:
-      restart_policy:
-        condition: on-failure
+    restart: unless-stopped
 
   scheduler:
     <<: *erpnext
     networks:
       - frappe_network
-    deploy:
-      restart_policy:
-        condition: on-failure
+    restart: unless-stopped
     entrypoint: ["bash", "-c"]
     command:
       - >
@@ -257,9 +237,7 @@ services:
     <<: *erpnext
     networks:
       - frappe_network
-    deploy:
-      restart_policy:
-        condition: on-failure
+    restart: unless-stopped
     command:
       - node
       - /home/frappe/frappe-bench/apps/frappe/socketio.js
