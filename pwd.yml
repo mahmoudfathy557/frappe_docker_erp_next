@@ -30,6 +30,7 @@ services:
       - >
         cd /home/frappe/frappe-bench;
         (bench --site frontend list-apps 2>/dev/null | grep -qx ksa_compliance || bench --site frontend install-app ksa_compliance || true);
+        bench set-config -g server_script_enabled true;
         exec /usr/local/bin/start.sh
     depends_on:
       configurator:
