@@ -11,6 +11,12 @@ services:
     networks:
       - frappe_network
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-H", "Host: frontend", "http://localhost:8000/api/method/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
     volumes:
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
@@ -165,6 +171,12 @@ services:
     networks:
       - frappe_network
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "bash", "-c", "grep -qa bench /proc/1/cmdline"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
     entrypoint: ["bash", "-c"]
     command:
       - >
@@ -185,6 +197,12 @@ services:
     networks:
       - frappe_network
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "bash", "-c", "grep -qa bench /proc/1/cmdline"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
     entrypoint: ["bash", "-c"]
     command:
       - >
@@ -209,6 +227,12 @@ services:
     networks:
       - frappe_network
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
     volumes:
       - redis-queue-data:/data
 
@@ -221,12 +245,24 @@ services:
     networks:
       - frappe_network
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
 
   scheduler:
     <<: *erpnext
     networks:
       - frappe_network
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "bash", "-c", "grep -qa bench /proc/1/cmdline"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
     entrypoint: ["bash", "-c"]
     command:
       - >
@@ -244,6 +280,12 @@ services:
     networks:
       - frappe_network
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
     command:
       - node
       - /home/frappe/frappe-bench/apps/frappe/socketio.js
