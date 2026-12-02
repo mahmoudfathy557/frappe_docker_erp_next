@@ -1,3 +1,6 @@
+# Patched pwd.yml — installs ksa_compliance on every fresh deploy (idempotent).
+# Replace your repo's pwd.yml with this file and redeploy in Coolify.
+# Tested pattern: bench get-app in each Python service because containers do NOT share /apps.
 services:
   backend:
     image: frappe/erpnext:v16.61.0
@@ -14,6 +17,14 @@ services:
       DB_PORT: "3306"
       MYSQL_ROOT_PASSWORD: admin
       MARIADB_ROOT_PASSWORD: admin
+    entrypoint: ["bash", "-c"]
+    command:
+      - >
+        cd /home/frappe/frappe-bench;
+        ([ -d apps/ksa_compliance ] || bench get-app --branch master https://github.com/lavaloon-eg/ksa_compliance.git || true);
+        (bench --site frontend list-apps 2>/dev/null | grep -qx ksa_compliance || bench --site frontend install-app ksa_compliance || true);
+        mkdir -p /home/frappe/logs; touch /home/frappe/logs/zatca.log;
+        exec /usr/local/bin/start.sh
     depends_on:
       configurator:
         condition: service_completed_successfully
@@ -144,11 +155,13 @@ services:
     deploy:
       restart_policy:
         condition: on-failure
+    entrypoint: ["bash", "-c"]
     command:
-      - bench
-      - worker
-      - --queue
-      - long,default,short
+      - >
+        cd /home/frappe/frappe-bench;
+        ([ -d apps/ksa_compliance ] || bench get-app --branch master https://github.com/lavaloon-eg/ksa_compliance.git || true);
+        mkdir -p /home/frappe/logs; touch /home/frappe/logs/zatca.log;
+        exec bench worker --queue long,default,short
     volumes:
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
@@ -166,11 +179,13 @@ services:
     deploy:
       restart_policy:
         condition: on-failure
+    entrypoint: ["bash", "-c"]
     command:
-      - bench
-      - worker
-      - --queue
-      - short,default
+      - >
+        cd /home/frappe/frappe-bench;
+        ([ -d apps/ksa_compliance ] || bench get-app --branch master https://github.com/lavaloon-eg/ksa_compliance.git || true);
+        mkdir -p /home/frappe/logs; touch /home/frappe/logs/zatca.log;
+        exec bench worker --queue short,default
     volumes:
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
@@ -206,9 +221,13 @@ services:
     deploy:
       restart_policy:
         condition: on-failure
+    entrypoint: ["bash", "-c"]
     command:
-      - bench
-      - schedule
+      - >
+        cd /home/frappe/frappe-bench;
+        ([ -d apps/ksa_compliance ] || bench get-app --branch master https://github.com/lavaloon-eg/ksa_compliance.git || true);
+        mkdir -p /home/frappe/logs; touch /home/frappe/logs/zatca.log;
+        exec bench schedule
     volumes:
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
