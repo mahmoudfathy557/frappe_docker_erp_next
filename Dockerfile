@@ -19,3 +19,12 @@ RUN cd /home/frappe/frappe-bench \
  && ln -s /home/frappe/frappe-bench/assets sites/assets \
  && bench build --app ksa_compliance \
  && test -f assets/ksa_compliance/images/zatca-icon.svg
+
+# Frappe 16's realtime server rejects socket.io unless the Host and Origin
+# hostnames match. The bundled nginx template sends Origin as the internal site
+# name ("frontend"), so send the public host instead. The grep makes the build
+# fail loudly if that template line ever changes upstream.
+USER root
+RUN grep -qF 'proxy_set_header Origin $proxy_x_forwarded_proto://${FRAPPE_SITE_NAME_HEADER};' /templates/nginx/frappe.conf.template \
+ && sed -i 's|proxy_set_header Origin $proxy_x_forwarded_proto://${FRAPPE_SITE_NAME_HEADER};|proxy_set_header Origin $proxy_x_forwarded_proto://$host;|' /templates/nginx/frappe.conf.template
+USER frappe
