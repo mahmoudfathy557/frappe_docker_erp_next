@@ -1,0 +1,45 @@
+#!/bin/sh
+# Mock replacement for the ZATCA CLI (test environment only).
+# The real CLI refuses to sign with a certificate that was not issued by ZATCA,
+# so for the mock gateway we skip signing and pass the XML through unchanged.
+# The mock gateway does not verify signatures, so the full submit/report flow
+# can still be exercised. DO NOT use in production.
+
+case "$1" in
+  -v|--version)
+    echo "2.10.0"
+    exit 0
+    ;;
+  sign)
+    # sign -b <base> -o <out> -c <cert> -k <key> <invoice>
+    out=""
+    in=""
+    prev=""
+    for a in "$@"; do
+      if [ "$prev" = "-o" ]; then out="$a"; fi
+      prev="$a"
+    done
+    # last positional argument is the input invoice
+    for a in "$@"; do
+      case "$a" in
+        -*|sign) ;;
+        *) in="$a" ;;
+      esac
+    done
+    if [ -n "$out" ] && [ -n "$in" ] && [ -f "$in" ]; then
+      cp "$in" "$out"
+      echo "signed (mock): $out"
+      exit 0
+    fi
+    echo "mock sign: missing input or output" >&2
+    exit 1
+    ;;
+  validate)
+    echo "VALID (mock)"
+    exit 0
+    ;;
+  *)
+    # any other subcommand: succeed silently
+    exit 0
+    ;;
+esac

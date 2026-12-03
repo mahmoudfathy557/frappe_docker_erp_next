@@ -32,4 +32,5 @@ RUN grep -qF 'proxy_set_header Origin $proxy_x_forwarded_proto://${FRAPPE_SITE_N
 # Baked into the image because Coolify does not keep repo files in the compose
 # project dir at runtime, so bind mounts from the repo would be empty.
 COPY mock-fatoora /mock
+RUN chmod +x /mock/zatca-cli-stub
 USER frappe
