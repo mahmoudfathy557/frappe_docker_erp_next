@@ -1,5 +1,29 @@
 FROM frappe/erpnext:v16.61.0
 
+# ZATCA CLI + JRE, pinned to exactly what the app's own "Setup ZATCA CLI" button
+# downloads (ksa_compliance/zatca_cli.py: DEFAULT_CLI_VERSION / JRE_URL_TEMPLATE).
+# Java 11 is mandatory: the ZATCA SDK signs with secp256k1, dropped from later JDKs.
+# These sit outside sites/ (a runtime volume), so redeploys and volume resets can't
+# wipe them. Point ZATCA Business Settings at them:
+#   zatca_cli_path = /home/frappe/zatca-tools/cli/bin/zatca-cli
+#   java_home      = /home/frappe/zatca-tools/jre
+USER root
+ENV JAVA_HOME=/home/frappe/zatca-tools/jre
+ENV PATH=/home/frappe/zatca-tools/jre/bin:$PATH
+RUN mkdir -p /home/frappe/zatca-tools/cli \
+ && curl -fsSL -o /tmp/zatca-jre.tar.gz "https://github.com/adoptium/temurin11-binaries/releases/download/jdk-11.0.23%2B9/OpenJDK11U-jre_x64_linux_hotspot_11.0.23_9.tar.gz" \
+ && curl -fsSL -o /tmp/zatca-cli.zip "https://github.com/lavaloon-eg/zatca-cli/releases/download/2.10.0/zatca-cli-2.10.0.zip" \
+ && tar xzf /tmp/zatca-jre.tar.gz -C /home/frappe/zatca-tools \
+ && mv /home/frappe/zatca-tools/jdk-11.0.23+9-jre /home/frappe/zatca-tools/jre \
+ && python3 -c "import zipfile; zipfile.ZipFile('/tmp/zatca-cli.zip').extractall('/tmp/zatca-cli')" \
+ && cp -a /tmp/zatca-cli/zatca-cli-2.10.0/. /home/frappe/zatca-tools/cli/ \
+ && rm -rf /tmp/zatca-jre.tar.gz /tmp/zatca-cli.zip /tmp/zatca-cli \
+ && chmod +x /home/frappe/zatca-tools/cli/bin/zatca-cli \
+ && test -x /home/frappe/zatca-tools/cli/bin/zatca-cli \
+ && test -x /home/frappe/zatca-tools/jre/bin/java \
+ && /home/frappe/zatca-tools/jre/bin/java -version \
+ && chown -R frappe:frappe /home/frappe/zatca-tools
+
 USER frappe
 
 # Install the ZATCA app into the image (persists across redeploys).
