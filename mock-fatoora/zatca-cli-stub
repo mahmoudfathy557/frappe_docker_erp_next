@@ -17,7 +17,7 @@ emit_sign_result() {
   [ -z "$hash" ] && hash="bW9jay1oYXNo"
   qr=$(printf 'MOCK-ZATCA-QR' | base64 -w0 2>/dev/null)
   [ -z "$qr" ] && qr="TU9DSy1aQVRDQS1RUg=="
-  printf '{"data":{"hash":"%s","qrCode":"%s"}}\n' "$hash" "$qr"
+  printf '{"hash":"%s","qrCode":"%s"}\n' "$hash" "$qr"
 }
 
 case "$1" in
