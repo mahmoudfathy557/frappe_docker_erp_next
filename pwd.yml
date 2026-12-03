@@ -20,6 +20,7 @@ services:
     volumes:
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
+      - ./mock-fatoora:/mock:ro
     environment:
       DB_HOST: db
       DB_PORT: "3306"
@@ -29,6 +30,8 @@ services:
     command:
       - >
         cd /home/frappe/frappe-bench;
+        cat /etc/ssl/certs/ca-certificates.crt /mock/ca.crt > /tmp/ca.pem 2>/dev/null || cp /mock/ca.crt /tmp/ca.pem;
+        export REQUESTS_CA_BUNDLE=/tmp/ca.pem;
         for i in 1 2 3 4 5 6 7 8 9 10; do bench --site frontend list-apps 2>/dev/null | grep -qx ksa_compliance && break; bench --site frontend install-app ksa_compliance >/dev/null 2>&1; sleep 10; done;
         bench set-config -g server_script_enabled true;
         exec /usr/local/bin/start.sh
@@ -183,10 +186,13 @@ services:
     command:
       - >
         cd /home/frappe/frappe-bench;
+        cat /etc/ssl/certs/ca-certificates.crt /mock/ca.crt > /tmp/ca.pem 2>/dev/null || cp /mock/ca.crt /tmp/ca.pem;
+        export REQUESTS_CA_BUNDLE=/tmp/ca.pem;
         exec bench worker --queue long,default,short
     volumes:
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
+      - ./mock-fatoora:/mock:ro
     environment:
       FRAPPE_REDIS_CACHE: redis://redis-cache:6379
       FRAPPE_REDIS_QUEUE: redis://redis-queue:6379
@@ -209,10 +215,13 @@ services:
     command:
       - >
         cd /home/frappe/frappe-bench;
+        cat /etc/ssl/certs/ca-certificates.crt /mock/ca.crt > /tmp/ca.pem 2>/dev/null || cp /mock/ca.crt /tmp/ca.pem;
+        export REQUESTS_CA_BUNDLE=/tmp/ca.pem;
         exec bench worker --queue short,default
     volumes:
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
+      - ./mock-fatoora:/mock:ro
     environment:
       FRAPPE_REDIS_CACHE: redis://redis-cache:6379
       FRAPPE_REDIS_QUEUE: redis://redis-queue:6379
@@ -269,10 +278,13 @@ services:
     command:
       - >
         cd /home/frappe/frappe-bench;
+        cat /etc/ssl/certs/ca-certificates.crt /mock/ca.crt > /tmp/ca.pem 2>/dev/null || cp /mock/ca.crt /tmp/ca.pem;
+        export REQUESTS_CA_BUNDLE=/tmp/ca.pem;
         exec bench schedule
     volumes:
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
+      - ./mock-fatoora:/mock:ro
     depends_on:
       configurator:
         condition: service_completed_successfully
@@ -300,6 +312,19 @@ services:
     depends_on:
       configurator:
         condition: service_completed_successfully
+
+  mock-fatoora:
+    image: erpnext-zatca:v16.61.0
+    pull_policy: never
+    user: root
+    entrypoint: ["python3", "/mock/server.py"]
+    networks:
+      frappe_network:
+        aliases:
+          - gw-fatoora.zatca.gov.sa
+    volumes:
+      - ./mock-fatoora:/mock:ro
+    restart: unless-stopped
 
 volumes:
   db-data:
