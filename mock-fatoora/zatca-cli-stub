@@ -5,21 +5,6 @@
 # The mock gateway does not verify signatures, so the full submit/report flow
 # can still be exercised. DO NOT use in production.
 
-emit_sign_result() {
-  in="$1"
-  out="$2"
-  if [ -z "$in" ] || [ ! -f "$in" ]; then
-    echo "mock sign: missing input" >&2
-    exit 1
-  fi
-  [ -n "$out" ] && cp "$in" "$out"
-  hash=$(sha256sum "$in" | awk '{print $1}' | base64 -w0 2>/dev/null)
-  [ -z "$hash" ] && hash="bW9jay1oYXNo"
-  qr=$(printf 'MOCK-ZATCA-QR' | base64 -w0 2>/dev/null)
-  [ -z "$qr" ] && qr="TU9DSy1aQVRDQS1RUg=="
-  printf '{"msg":"signed (mock)","errors":[],"data":{"hash":"%s","qrCode":"%s"}}\n' "$hash" "$qr"
-}
-
 case "$1" in
   -v|--version)
     echo "2.10.0"
@@ -39,11 +24,20 @@ case "$1" in
         *) in="$a" ;;
       esac
     done
-    emit_sign_result "$in" "$out"
+    if [ -z "$in" ] || [ ! -f "$in" ]; then
+      echo "mock sign: missing input" >&2
+      exit 1
+    fi
+    [ -n "$out" ] && cp "$in" "$out"
+    hash=$(sha256sum "$in" | awk '{print $1}' | base64 -w0 2>/dev/null)
+    [ -z "$hash" ] && hash="bW9jay1oYXNo"
+    qr=$(printf 'MOCK-ZATCA-QR' | base64 -w0 2>/dev/null)
+    [ -z "$qr" ] && qr="TU9DSy1aQVRDQS1RUg=="
+    printf '{"msg":"signed (mock)","errors":[],"data":{"hash":"%s","qrCode":"%s"}}\n' "$hash" "$qr"
     exit 0
     ;;
   validate)
-    printf '{"msg":"valid (mock)","errors":[],"data":{"status":"VALID"}}\n'
+    printf '{"msg":"valid (mock)","errors":[],"data":{"messages":[],"errorsAndWarnings":[],"details":{"isValid":true,"isValidQr":true,"isValidSignature":true,"errors":{},"warnings":{}}}}\n'
     exit 0
     ;;
   *)
