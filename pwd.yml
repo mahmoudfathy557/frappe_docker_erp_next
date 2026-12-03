@@ -313,7 +313,7 @@ services:
     image: erpnext-zatca:v16.61.0
     pull_policy: never
     user: root
-    entrypoint: ["python3", "/mock/server.py"]
+    entrypoint: ["/home/frappe/frappe-bench/env/bin/python", "/mock/server.py"]
     networks:
       frappe_network:
         aliases:
