@@ -29,7 +29,7 @@ services:
     command:
       - >
         cd /home/frappe/frappe-bench;
-        (bench --site frontend list-apps 2>/dev/null | grep -qx ksa_compliance || bench --site frontend install-app ksa_compliance || true);
+        for i in 1 2 3 4 5 6 7 8 9 10; do bench --site frontend list-apps 2>/dev/null | grep -qx ksa_compliance && break; bench --site frontend install-app ksa_compliance >/dev/null 2>&1; sleep 10; done;
         bench set-config -g server_script_enabled true;
         exec /usr/local/bin/start.sh
     depends_on:
