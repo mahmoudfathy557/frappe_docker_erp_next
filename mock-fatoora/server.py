@@ -32,10 +32,12 @@ LAST_CSR = {"pem": None}
 
 
 def _load_csr(value: str):
-    v = (value or "").strip()
+    v = (value or "").strip().replace("\\n", "\n")
     if "CERTIFICATE REQUEST" in v:
         return x509.load_pem_x509_csr(v.encode())
     raw = base64.b64decode(v)
+    if b"CERTIFICATE REQUEST" in raw:
+        return x509.load_pem_x509_csr(raw)
     try:
         return x509.load_der_x509_csr(raw)
     except Exception:
