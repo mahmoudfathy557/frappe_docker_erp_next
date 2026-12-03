@@ -31,8 +31,24 @@ CSRS = {}
 LAST_CSR = {"pem": None}
 
 
+def _load_csr(value: str):
+    v = (value or "").strip()
+    if "CERTIFICATE REQUEST" in v:
+        return x509.load_pem_x509_csr(v.encode())
+    raw = base64.b64decode(v)
+    try:
+        return x509.load_der_x509_csr(raw)
+    except Exception:
+        pem = (
+            b"-----BEGIN CERTIFICATE REQUEST-----\n"
+            + base64.encodebytes(raw)
+            + b"-----END CERTIFICATE REQUEST-----\n"
+        )
+        return x509.load_pem_x509_csr(pem)
+
+
 def sign_csr(csr_pem: str) -> str:
-    csr = x509.load_pem_x509_csr(csr_pem.encode())
+    csr = _load_csr(csr_pem)
     now = datetime.datetime.now(datetime.timezone.utc)
     cert = (
         x509.CertificateBuilder()
@@ -85,6 +101,13 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, {"mock": "fatoora", "ok": True, "path": self.path})
 
     def do_POST(self):
+        try:
+            self._handle_post()
+        except Exception as exc:  # keep the connection alive and surface the error
+            print("[mock-fatoora] ERROR: %r" % (exc,), flush=True)
+            self._send(500, {"message": "mock error", "error": repr(exc)})
+
+    def _handle_post(self):
         length = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(length) if length else b"{}"
         try:
