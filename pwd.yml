@@ -20,7 +20,6 @@ services:
     volumes:
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
-      - ./mock-fatoora:/mock:ro
     environment:
       DB_HOST: db
       DB_PORT: "3306"
@@ -192,7 +191,6 @@ services:
     volumes:
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
-      - ./mock-fatoora:/mock:ro
     environment:
       FRAPPE_REDIS_CACHE: redis://redis-cache:6379
       FRAPPE_REDIS_QUEUE: redis://redis-queue:6379
@@ -221,7 +219,6 @@ services:
     volumes:
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
-      - ./mock-fatoora:/mock:ro
     environment:
       FRAPPE_REDIS_CACHE: redis://redis-cache:6379
       FRAPPE_REDIS_QUEUE: redis://redis-queue:6379
@@ -284,7 +281,6 @@ services:
     volumes:
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
-      - ./mock-fatoora:/mock:ro
     depends_on:
       configurator:
         condition: service_completed_successfully
@@ -322,8 +318,6 @@ services:
       frappe_network:
         aliases:
           - gw-fatoora.zatca.gov.sa
-    volumes:
-      - ./mock-fatoora:/mock:ro
     restart: unless-stopped
 
 volumes:

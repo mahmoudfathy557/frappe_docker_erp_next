@@ -27,4 +27,9 @@ RUN cd /home/frappe/frappe-bench \
 USER root
 RUN grep -qF 'proxy_set_header Origin $proxy_x_forwarded_proto://${FRAPPE_SITE_NAME_HEADER};' /templates/nginx/frappe.conf.template \
  && sed -i 's|proxy_set_header Origin $proxy_x_forwarded_proto://${FRAPPE_SITE_NAME_HEADER};|proxy_set_header Origin $proxy_x_forwarded_proto://$host;|' /templates/nginx/frappe.conf.template
+
+# Test-only mock of the ZATCA (Fatoora) gateway + its dev CA.
+# Baked into the image because Coolify does not keep repo files in the compose
+# project dir at runtime, so bind mounts from the repo would be empty.
+COPY mock-fatoora /mock
 USER frappe
