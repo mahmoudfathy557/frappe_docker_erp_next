@@ -7,7 +7,22 @@
 
 case "$1" in
   -v|--version)
-    echo "2.10.0"
+    printf '{"msg":"2.10.0","errors":[],"data":{"version":"2.10.0"}}\n'
+    exit 0
+    ;;
+  csr)
+    # csr -c <config> -o <csr_path> -k <privkey_path> : emit dummy files the app will read back
+    out=""
+    key=""
+    prev=""
+    for a in "$@"; do
+      if [ "$prev" = "-o" ]; then out="$a"; fi
+      if [ "$prev" = "-k" ]; then key="$a"; fi
+      prev="$a"
+    done
+    [ -n "$out" ] && printf 'MOCK-CSR-PLACEHOLDER\n' > "$out"
+    [ -n "$key" ] && printf 'MOCK-PRIVKEY-PLACEHOLDER\n' > "$key"
+    printf '{"msg":"csr generated (mock)","errors":[],"data":{"csr":"MOCK-CSR-PLACEHOLDER"}}\n'
     exit 0
     ;;
   sign)

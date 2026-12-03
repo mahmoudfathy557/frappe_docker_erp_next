@@ -33,6 +33,7 @@ services:
         export REQUESTS_CA_BUNDLE=/tmp/ca.pem;
         for i in 1 2 3 4 5 6 7 8 9 10; do bench --site frontend list-apps 2>/dev/null | grep -qx ksa_compliance && break; bench --site frontend install-app ksa_compliance >/dev/null 2>&1; sleep 10; done;
         bench set-config -g server_script_enabled true;
+        mkdir -p sites/frontend/zatca-files sites/frontend/zatca-tools && ln -sfn sites/frontend frontend;
         exec /usr/local/bin/start.sh
     depends_on:
       configurator:
@@ -187,6 +188,7 @@ services:
         cd /home/frappe/frappe-bench;
         cat /etc/ssl/certs/ca-certificates.crt /mock/ca.crt > /tmp/ca.pem 2>/dev/null || cp /mock/ca.crt /tmp/ca.pem;
         export REQUESTS_CA_BUNDLE=/tmp/ca.pem;
+        mkdir -p sites/frontend/zatca-files sites/frontend/zatca-tools && ln -sfn sites/frontend frontend;
         exec bench worker --queue long,default,short
     volumes:
       - sites:/home/frappe/frappe-bench/sites
@@ -215,6 +217,7 @@ services:
         cd /home/frappe/frappe-bench;
         cat /etc/ssl/certs/ca-certificates.crt /mock/ca.crt > /tmp/ca.pem 2>/dev/null || cp /mock/ca.crt /tmp/ca.pem;
         export REQUESTS_CA_BUNDLE=/tmp/ca.pem;
+        mkdir -p sites/frontend/zatca-files sites/frontend/zatca-tools && ln -sfn sites/frontend frontend;
         exec bench worker --queue short,default
     volumes:
       - sites:/home/frappe/frappe-bench/sites
@@ -277,6 +280,7 @@ services:
         cd /home/frappe/frappe-bench;
         cat /etc/ssl/certs/ca-certificates.crt /mock/ca.crt > /tmp/ca.pem 2>/dev/null || cp /mock/ca.crt /tmp/ca.pem;
         export REQUESTS_CA_BUNDLE=/tmp/ca.pem;
+        mkdir -p sites/frontend/zatca-files sites/frontend/zatca-tools && ln -sfn sites/frontend frontend;
         exec bench schedule
     volumes:
       - sites:/home/frappe/frappe-bench/sites
