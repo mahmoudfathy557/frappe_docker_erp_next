@@ -1,9 +1,24 @@
 #!/bin/sh
 # Mock replacement for the ZATCA CLI (test environment only).
 # The real CLI refuses to sign with a certificate that was not issued by ZATCA,
-# so for the mock gateway we skip signing and pass the XML through unchanged.
+# so for the mock gateway we skip signing and emit the JSON the app expects.
 # The mock gateway does not verify signatures, so the full submit/report flow
 # can still be exercised. DO NOT use in production.
+
+emit_sign_result() {
+  in="$1"
+  out="$2"
+  if [ -z "$in" ] || [ ! -f "$in" ]; then
+    echo "mock sign: missing input" >&2
+    exit 1
+  fi
+  [ -n "$out" ] && cp "$in" "$out"
+  hash=$(sha256sum "$in" | awk '{print $1}' | base64 -w0 2>/dev/null)
+  [ -z "$hash" ] && hash="bW9jay1oYXNo"
+  qr=$(printf 'MOCK-ZATCA-QR' | base64 -w0 2>/dev/null)
+  [ -z "$qr" ] && qr="TU9DSy1aQVRDQS1RUg=="
+  printf '{"data":{"hash":"%s","qrCode":"%s"}}\n' "$hash" "$qr"
+}
 
 case "$1" in
   -v|--version)
@@ -11,7 +26,6 @@ case "$1" in
     exit 0
     ;;
   sign)
-    # sign -b <base> -o <out> -c <cert> -k <key> <invoice>
     out=""
     in=""
     prev=""
@@ -19,27 +33,21 @@ case "$1" in
       if [ "$prev" = "-o" ]; then out="$a"; fi
       prev="$a"
     done
-    # last positional argument is the input invoice
     for a in "$@"; do
       case "$a" in
         -*|sign) ;;
         *) in="$a" ;;
       esac
     done
-    if [ -n "$out" ] && [ -n "$in" ] && [ -f "$in" ]; then
-      cp "$in" "$out"
-      echo "signed (mock): $out"
-      exit 0
-    fi
-    echo "mock sign: missing input or output" >&2
-    exit 1
+    emit_sign_result "$in" "$out"
+    exit 0
     ;;
   validate)
-    echo "VALID (mock)"
+    printf '{"data":{"status":"VALID","messages":[],"qrCode":"TU9DSy1aQVRDQS1RUg=="}}\n'
     exit 0
     ;;
   *)
-    # any other subcommand: succeed silently
+    printf '{"data":{}}\n'
     exit 0
     ;;
 esac
