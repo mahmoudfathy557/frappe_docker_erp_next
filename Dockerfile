@@ -8,7 +8,7 @@ USER frappe
 ARG KSA_COMPLIANCE_COMMIT=4c51108
 RUN cd /home/frappe/frappe-bench \
  && bench get-app --branch fix/profileid-and-cancel-guard https://github.com/mahmoudfathy557/ksa_compliance.git \
- && cd apps/ksa_compliance && git fetch origin ${KSA_COMPLIANCE_COMMIT} && git checkout ${KSA_COMPLIANCE_COMMIT} && cd /home/frappe/frappe-bench \
+ && cd apps/ksa_compliance && (git fetch --unshallow origin || git fetch origin) && git checkout ${KSA_COMPLIANCE_COMMIT} && cd /home/frappe/frappe-bench \
  && mkdir -p /home/frappe/logs \
  && touch /home/frappe/logs/zatca.log
 
