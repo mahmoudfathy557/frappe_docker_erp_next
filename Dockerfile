@@ -4,7 +4,7 @@ USER frappe
 
 # Install the ZATCA app into the image (persists across redeploys).
 RUN cd /home/frappe/frappe-bench \
- && bench get-app --branch master https://github.com/lavaloon-eg/ksa_compliance.git \
+ && bench get-app --branch fix/profileid-and-cancel-guard https://github.com/mahmoudfathy557/ksa_compliance.git \
  && mkdir -p /home/frappe/logs \
  && touch /home/frappe/logs/zatca.log
 
