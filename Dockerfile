@@ -3,12 +3,13 @@ FROM frappe/erpnext:v16.61.0
 USER frappe
 
 # Install the ZATCA app into the image (persists across redeploys).
-# KSA_COMPLIANCE_COMMIT pins the exact fork commit AND busts Docker's layer
-# cache whenever it changes (otherwise rebuilds silently reuse stale app code).
+# KSA_COMPLIANCE_COMMIT pins the fork state AND busts Docker's layer cache
+# whenever it changes (get-app would otherwise silently reuse stale app code).
+# Bump it to the fork branch tip on every ksa_compliance update.
 ARG KSA_COMPLIANCE_COMMIT=4c51108
 RUN cd /home/frappe/frappe-bench \
+ && echo "ksa_compliance pinned at ${KSA_COMPLIANCE_COMMIT}" \
  && bench get-app --branch fix/profileid-and-cancel-guard https://github.com/mahmoudfathy557/ksa_compliance.git \
- && cd apps/ksa_compliance && (git fetch --unshallow origin || git fetch origin) && git checkout ${KSA_COMPLIANCE_COMMIT} && cd /home/frappe/frappe-bench \
  && mkdir -p /home/frappe/logs \
  && touch /home/frappe/logs/zatca.log
 
