@@ -319,9 +319,7 @@ services:
     user: root
     entrypoint: ["/home/frappe/frappe-bench/env/bin/python", "/mock/server.py"]
     networks:
-      frappe_network:
-        aliases:
-          - gw-fatoora.zatca.gov.sa
+      - frappe_network
     healthcheck:
       test: ["CMD-SHELL", "curl -fsSk https://localhost/ >/dev/null || exit 1"]
       interval: 30s
